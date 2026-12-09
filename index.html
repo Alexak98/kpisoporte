@@ -338,28 +338,14 @@
     </div>
   </section>
 
-  <!-- SECONDARY KPIs · incidencias DEV (grid 6: por tipo 1 · resolución 1 · incidencias 4) -->
+  <!-- SECONDARY KPIs · incidencias DEV (grid 6: plagas por tipo 1 · resolución 1 · incidencias 4) -->
   <section class="grid grid-cols-6 gap-4 px-10 mt-3 shrink-0">
-    <!-- INCIDENCIAS DEV POR TIPO · abiertas con tarea en Asana, campo «Tipo» (Error incluye ERROR - P1).
-         En la fila de incidencias, junto a resolución e Incidencias DEV. -->
+    <!-- CONTROL DE PLAGAS · tareas abiertas por «Tipo» (proyecto Asana control-de-plagas).
+         Filas y barras las pinta renderPlagasTipo(); barras relativas a las abiertas. -->
     <div class="card p-4 flex flex-col justify-center">
-      <h2 class="title text-sm">Incidencias DEV · tipo</h2>
-      <div class="flex items-baseline justify-between gap-2 mt-2">
-        <div class="text-xs title text-slate-400">ERROR</div>
-        <div id="incTipoError" class="kpi-number text-3xl leading-none text-rose-300">—</div>
-      </div>
-      <div class="h-1.5 mt-1.5 rounded-full bg-slate-800/60 overflow-hidden">
-        <div id="incTipoBarError" class="h-full rounded-full" style="background:var(--error);width:0%"></div>
-      </div>
-      <div class="flex items-baseline justify-between gap-2 mt-2">
-        <div class="text-xs title text-slate-400">ERROR EXTERNO</div>
-        <div id="incTipoExterno" class="kpi-number text-3xl leading-none text-amber-300">—</div>
-      </div>
-      <div class="h-1.5 mt-1.5 rounded-full bg-slate-800/60 overflow-hidden">
-        <div id="incTipoBarExterno" class="h-full rounded-full" style="background:var(--tertiary);width:0%"></div>
-      </div>
-      <!-- Base de las barras: abiertas que ya tienen tarea en Asana -->
-      <div id="incTipoBase" class="text-xs text-slate-400 mt-2">—</div>
+      <h2 class="title text-sm">Control de plagas · tipo</h2>
+      <div id="plagasTipos" class="mt-1">—</div>
+      <div id="plagasBase" class="text-xs text-slate-400 mt-2">—</div>
     </div>
     <!-- Tiempo de resolución de incidencias DEV pasadas a producción en los últimos 30 días
          (sin mirar cuándo se crearon): desde que se crea la tarea en Asana hasta que se mueve
@@ -842,27 +828,25 @@
     }).join('');
   }
 
-  // === Incidencias DEV abiertas por tipo (campo «Tipo» de la tarea en Asana) ===
-  // Error incluye ERROR - P1. Barras relativas a las abiertas con tarea en Asana.
-  // null = el cruce con Asana falló: se pinta '—' en vez de un 0 que parecería real.
-  function renderIncidenciasTipo(error, externo, conTarea) {
-    const has = v => typeof v === 'number';
-    document.getElementById('incTipoError').textContent   = has(error)   ? error   : '—';
-    document.getElementById('incTipoExterno').textContent = has(externo) ? externo : '—';
-    const base = Math.max(conTarea || 0, 1);
-    document.getElementById('incTipoBarError').style.width   = ((error   || 0) / base * 100) + '%';
-    document.getElementById('incTipoBarExterno').style.width = ((externo || 0) / base * 100) + '%';
-    // Pie: «Otros N» (cualquier otro Tipo de Asana: Otros, Mejora…) para que cuadre
-    // con el total, y la base de las barras. Otros = con tarea − Error − Error externo.
-    const baseEl = document.getElementById('incTipoBase');
-    if (!has(conTarea)) { baseEl.textContent = '—'; }
-    else {
-      const otros = has(error) && has(externo) ? Math.max(conTarea - error - externo, 0) : null;
-      const n = document.createElement('span');
-      n.className = 'kpi-number text-slate-200';
-      n.textContent = otros ?? '—';
-      baseEl.replaceChildren('Otros ', n, ` · de ${conTarea} con tarea en Asana`);
-    }
+  // === Control de plagas: tareas abiertas por «Tipo» (proyecto Asana control-de-plagas) ===
+  // tipos = [{tipo, abiertas}] en el orden del campo. null = Asana falló: '—' en vez de un 0 falso.
+  function renderPlagasTipo(tipos, abiertas, resueltas30) {
+    const cont = document.getElementById('plagasTipos');
+    const baseEl = document.getElementById('plagasBase');
+    if (!Array.isArray(tipos)) { cont.textContent = '—'; baseEl.textContent = '—'; return; }
+    const base = Math.max(abiertas || 0, 1);
+    cont.innerHTML = tipos.map(t => `
+      <div class="flex items-baseline justify-between gap-2 mt-1">
+        <div class="text-xs title text-slate-400 truncate min-w-0">${escapeHtml(t.tipo)}</div>
+        <div class="kpi-number text-xl leading-none">${Number(t.abiertas) || 0}</div>
+      </div>
+      <div class="h-1 rounded-full bg-slate-800/60 overflow-hidden">
+        <div class="h-full rounded-full" style="background:var(--primary);width:${(Number(t.abiertas) || 0) / base * 100}%"></div>
+      </div>`).join('');
+    const n = document.createElement('span');
+    n.className = 'kpi-number text-slate-200';
+    n.textContent = abiertas ?? '—';
+    baseEl.replaceChildren(n, ` abiertas · ${resueltas30 ?? '—'} resueltas 30 d`);
   }
 
   // === Tiempo de resolución de incidencias DEV (pasadas a producción en 30 días) ===
@@ -1035,8 +1019,8 @@
       document.getElementById('incPct60_100').textContent  = incPct(b.b60_100);
       document.getElementById('incPctGt100').textContent   = incPct(b.gt100);
 
-      // Incidencias DEV abiertas por tipo en Asana (Error / Error externo).
-      renderIncidenciasTipo(d.incidencias_tipo_error, d.incidencias_tipo_externo, d.incidencias_con_tarea);
+      // Control de plagas: tareas abiertas por Tipo en Asana.
+      renderPlagasTipo(d.plagas_tipos, d.plagas_abiertas, d.plagas_resueltas_30d);
 
       // Sprint breakdown (Asana): tarea en proyecto Sprint vs sin gestionar.
       // Backend n8n debe rellenar 'incidencias_en_sprint' y 'incidencias_sin_sprint'
