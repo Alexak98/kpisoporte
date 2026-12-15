@@ -194,6 +194,13 @@
     .xmas-flake { position: absolute; top: -24px; color: #fff; opacity: .6; user-select: none; animation: xmas-fall linear infinite; }
     @keyframes xmas-fall { to { transform: translate(var(--dx), 105vh) rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } .xmas-snow { display: none; } }
+    /* Gorro de Papá Noel en la «S» del título (mismo gorro que Yu en el portal) y nieve acumulada abajo */
+    .xmas-s { position: relative; display: inline-block; }
+    .xmas-gorro { position: absolute; left: -9px; top: -13px; width: 28px; height: 17px; transform: rotate(-14deg); pointer-events: none; }
+    .xmas-drift { position: fixed; left: 0; right: 0; bottom: 0; height: 12px; z-index: 10000; pointer-events: none; opacity: .85;
+      background:
+        radial-gradient(circle at 50% 100%, #fff 60%, transparent 62%) 0 4px / 46px 16px repeat-x,
+        radial-gradient(circle at 50% 100%, #e8eef7 60%, transparent 62%) 23px 0 / 70px 20px repeat-x; }
   </style>
   <!-- Tailwind generado (ver tailwind.config.js); regenerar al tocar clases:
        npx tailwindcss@3.4.17 -i tailwind.input.css -o tailwind.css
@@ -552,7 +559,7 @@
     const nieve = document.createElement('div');
     nieve.className = 'xmas-snow';
     nieve.setAttribute('aria-hidden', 'true');
-    for (let j = 0; j < 22; j++) {
+    for (let j = 0; j < 30; j++) {
       const f = document.createElement('span');
       f.className = 'xmas-flake';
       f.textContent = '❄';
@@ -565,6 +572,17 @@
     }
     document.body.appendChild(nieve);
     document.body.appendChild(guirnalda);
+    const monton = document.createElement('div');
+    monton.className = 'xmas-drift';
+    monton.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(monton);
+    const h1 = document.querySelector('header h1');
+    if (h1) h1.innerHTML = '<span class="xmas-s">' + h1.textContent.charAt(0) +
+      '<svg class="xmas-gorro" viewBox="48 -22 52 31" aria-hidden="true">' +
+      '<path fill="#d62929" d="M60 2 C60 -12 70 -21 81 -20 C88 -19 93 -12 94 2 Z"/>' +
+      '<path fill="#d62929" d="M70 -18 C61 -17 54 -11 51 -4 L56 -2 C59 -8 65 -12 74 -13 Z"/>' +
+      '<circle fill="#fff" cx="52" cy="-4" r="4.4"/>' +
+      '<rect fill="#fff" x="57" y="-1" width="40" height="8.5" rx="4.25"/></svg></span>' + h1.textContent.slice(1);
   })();
 
   // ====== CONFIGURACIÓN ======
