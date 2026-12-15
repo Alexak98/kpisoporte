@@ -182,6 +182,18 @@
       10%      { opacity: 1; }
       30%      { opacity: 0; }
     }
+    /* ─── Adornos navideños (1-dic a 7-ene, mismo diseño que el portal) ─── */
+    .xmas-garland { position: fixed; top: 0; left: 0; right: 0; height: 22px; z-index: 10001; pointer-events: none;
+      display: flex; justify-content: space-around; overflow: hidden; border-top: 2px solid #2f5d3a; }
+    .xmas-bulb { position: relative; width: 8px; height: 12px; margin-top: 3px; border-radius: 50%;
+      background: var(--c); box-shadow: 0 2px 8px var(--c); animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+    .xmas-bulb::before { content: ""; position: absolute; top: -3px; left: 2px; width: 4px; height: 4px; border-radius: 1px; background: #3f4a45; }
+    .xmas-bulb:nth-child(even) { margin-top: 7px; }
+    @keyframes xmas-twinkle { from { opacity: 1; } to { opacity: .35; box-shadow: none; } }
+    .xmas-snow { position: fixed; inset: 0; z-index: 10000; pointer-events: none; overflow: hidden; }
+    .xmas-flake { position: absolute; top: -24px; color: #fff; opacity: .6; user-select: none; animation: xmas-fall linear infinite; }
+    @keyframes xmas-fall { to { transform: translate(var(--dx), 105vh) rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } .xmas-snow { display: none; } }
   </style>
   <!-- Tailwind generado (ver tailwind.config.js); regenerar al tocar clases:
        npx tailwindcss@3.4.17 -i tailwind.input.css -o tailwind.css
@@ -522,6 +534,39 @@
 </div>
 
 <script>
+  // ====== ADORNOS NAVIDEÑOS: del 1 de diciembre al 7 de enero (se van solos el 8) ======
+  (function () {
+    const hoy = new Date();
+    if (!(hoy.getMonth() === 11 || (hoy.getMonth() === 0 && hoy.getDate() < 8))) return;
+    const colores = ['#e23b3b', '#f5c542', '#2fa65a', '#3b8be2'];
+    const guirnalda = document.createElement('div');
+    guirnalda.className = 'xmas-garland';
+    guirnalda.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 40; i++) {
+      const b = document.createElement('span');
+      b.className = 'xmas-bulb';
+      b.style.setProperty('--c', colores[i % colores.length]);
+      b.style.animationDelay = (i % 5) * 0.3 + 's';
+      guirnalda.appendChild(b);
+    }
+    const nieve = document.createElement('div');
+    nieve.className = 'xmas-snow';
+    nieve.setAttribute('aria-hidden', 'true');
+    for (let j = 0; j < 22; j++) {
+      const f = document.createElement('span');
+      f.className = 'xmas-flake';
+      f.textContent = '❄';
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.fontSize = 9 + Math.random() * 10 + 'px';
+      f.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      f.style.animationDuration = 9 + Math.random() * 10 + 's';
+      f.style.animationDelay = -Math.random() * 19 + 's';
+      nieve.appendChild(f);
+    }
+    document.body.appendChild(nieve);
+    document.body.appendChild(guirnalda);
+  })();
+
   // ====== CONFIGURACIÓN ======
   const N8N_WEBHOOK_URL         = 'https://n8n.yurest.dev/webhook/kpis-soporte';        // heavy
   const N8N_WEBHOOK_URL_LIGHT   = 'https://n8n.yurest.dev/webhook/kpis-soporte-light';  // light
